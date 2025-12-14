@@ -1,0 +1,43 @@
+import numpy as np
+from sign import sign
+
+
+class SVM:
+    def __init__(self, dim=0, C=0):
+        self.dim = dim + 1
+        self.weights = np.zeros(self.dim)
+        self.C = C
+
+    def get_weights(self):
+        return self.weights
+
+    def initialize_random(self):
+        self.weights = 0.02 * np.random.rand(self.dim) - 0.01
+
+    def initialize_zeros(self):
+        self.weights = np.zeros(self.weights.shape)
+
+    def update(self, learning_rate, x, y):
+        prediction = self.predict_single(x)
+        if prediction * y <= 1:
+            self.weights = (1 - learning_rate) * self.weights + learning_rate * self.C * y * np.append(x, 1)
+        else:
+            self.weights = (1 - learning_rate) * self.weights
+
+    def predict(self, X):
+        if X.ndim == 1:
+            return sign(self.predict_single(X))
+        else:
+            return sign(np.array([self.predict_single(x) for x in X]))
+
+    def predict_single(self, x):
+        if x.ndim == 1:
+            return self.weights.dot(np.append(x, 1))
+        else:
+            return np.append(x, np.ones([len(x), 1]), 1).dot(self.weights.T)
+
+    def compute_loss(self, X, y):
+        predictions = self.predict(X)
+        hinge_losses = np.maximum(0, 1 - y * predictions)
+        squared_hinge_loss = np.sum(hinge_losses ** 2) / len(y)
+        return squared_hinge_loss
